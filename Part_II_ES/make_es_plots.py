@@ -124,67 +124,52 @@ def compute_ert(trajs_for_func, target, budget):
     return evals_sum / successes, successes
 
 
+FUNCTION_NAMES = [
+    "Sphere", "Ellipsoid", "Rastrigin", "Bueche-Rastrigin", "Linear Slope", "Attractive Sector",
+    "Step Ellipsoid", "Rosenbrock", "Rosenbrock rot.", "Ellipsoid rot.", "Discus", "Bent Cigar",
+    "Sharp Ridge", "Different Powers", "Rastrigin rot.", "Weierstrass", "Schaffers F7", "Schaffers F7 cond.",
+    "Griewank-Rosenbrock", "Schwefel", "Gallagher 101", "Gallagher 21", "Katsuura", "Lunacek bi-Rastrigin",
+]
+BLUE, MUTED, INK = "#257de0", "#8a8a8a", "#1f1f1f"
+DIM_COLORS = {2: "#257de0", 5: "#f47230", 20: "#00b894"}
+
+
 def plot_20d_ert(trajectories, fname="ES_20D_ERT.png"):
+    # fixed-target ERT (log-log) against target precision for each of the 24 functions in 20D
     dim = 20
     budget = 10_000 * dim
-    erts = []
-    succ_counts = []
-
-    for fid in FIDS:
-        tlist = [
-            trajectories[(dim, fid, inst)]
-            for inst in INSTANCES
-            if (dim, fid, inst) in trajectories
-        ]
-        ert, succ = compute_ert(tlist, ERT_TARGET, budget)
-        erts.append(ert)
-        succ_counts.append(succ)
-
-    fig, ax = plt.subplots(figsize=(9.5, 4.7))
-    x = np.arange(1, 25)
-    erts_arr = np.array(erts, dtype=float)
-    succ_arr = np.array(succ_counts, dtype=int)
-    solved_mask = ~np.isnan(erts_arr)
-
-    if np.any(solved_mask):
-        ax.bar(
-            x[solved_mask],
-            erts_arr[solved_mask],
-            color="#2b6cb0",
-            label=f"ERT (target Δf ≤ {ERT_TARGET:g})",
-        )
-        max_y = float(np.nanmax(erts_arr)) * 1.6
-    else:
-        max_y = float(budget)
-
-    for xi, sc in zip(x[~solved_mask], succ_arr[~solved_mask]):
-        ax.bar(xi, max_y, color="#edf2f7", edgecolor="#a0aec0", hatch="//")
-        ax.text(
-            xi,
-            max_y * 0.55,
-            f"{sc}/25",
-            ha="center",
-            va="center",
-            rotation=90,
-            fontsize=7.5,
-            color="#4a5568",
-        )
-
-    for xi, ert, sc in zip(x[solved_mask], erts_arr[solved_mask], succ_arr[solved_mask]):
-        if sc < 25:
-            ax.text(xi, ert * 1.12, f"{sc}/25", ha="center", va="bottom", fontsize=7, color="#1a202c")
-
-    ax.set_yscale("log")
-    ax.set_ylim(10, max_y * 2.2)
-    ax.set_xticks(x)
-    ax.set_xticklabels([f"F{i}" for i in x], fontsize=8.5)
-    ax.set_xlabel("BBOB Function (20D)")
-    ax.set_ylabel("Expected Running Time (ERT, log scale)")
-    ax.set_title(f"Fixed-Target ERT Across All 24 BBOB Functions in 20D (Target Δf = {ERT_TARGET:g})")
-    ax.grid(True, which="both", linestyle=":", alpha=0.5)
-    ax.legend(bbox_to_anchor=(0.5, 1.15), loc="center", ncol=2, frameon=True)
-    plt.tight_layout()
-    plt.savefig(fname, dpi=300, bbox_inches="tight")
+    fig, axes = plt.subplots(4, 6, figsize=(12, 7.6), sharex=True, sharey=True)
+    for fid, ax in zip(FIDS, axes.ravel()):
+        tlist = [trajectories[(dim, fid, inst)] for inst in INSTANCES if (dim, fid, inst) in trajectories]
+        erts, succ_at_01 = [], 0
+        for tgt in TARGETS:
+            ert, succ = compute_ert(tlist, tgt, budget)
+            erts.append(ert)
+        _, succ_at_01 = compute_ert(tlist, ERT_TARGET, budget)
+        ax.plot(TARGETS, erts, color=BLUE, linewidth=1.8, marker="o", markersize=1.6)
+        if np.all(np.isnan(np.array(erts, dtype=float))):
+            ax.text(0.5, 0.45, "no target $\\leq 10^2$\nreached", transform=ax.transAxes,
+                    ha="center", va="center", fontsize=7.5, color="#555555")
+        ax.axhline(budget, color=MUTED, linestyle="--", linewidth=0.8)
+        ax.set_title(f"F{fid} {FUNCTION_NAMES[fid - 1]}", fontsize=8, color=INK)
+        ax.text(0.04, 0.92, f"{succ_at_01}/25 reach 0.1", transform=ax.transAxes, fontsize=6.5,
+                color="#555555", va="top")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlim(1e2, 1e-8)
+        ax.set_ylim(10, 1e8)
+        ax.grid(True, which="major", color="#e6e6e6", linewidth=0.5)
+        ax.tick_params(labelsize=7, colors="#555555")
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    for ax in axes[-1]:
+        ax.set_xlabel("target $\\Delta f$", fontsize=8)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("ERT (evaluations)", fontsize=8)
+    fig.suptitle("Fixed-target ERT of the (15,105)-ES on the 24 BBOB functions, D = 20 "
+                 "(25 instances; dashed line = budget $2\\cdot10^5$)", fontsize=10)
+    plt.tight_layout(rect=(0, 0, 1, 0.97))
+    plt.savefig(fname, dpi=300)
     plt.close(fig)
     print(f"Saved {fname}")
 
@@ -213,7 +198,7 @@ def plot_ecdf(trajectories, fname="ES_ECDF.png"):
 
         hit_norm_evals = np.array(hit_norm_evals)
         ecdf_vals = [np.mean(hit_norm_evals <= b) for b in budget_grid]
-        ax.plot(budget_grid, ecdf_vals, linewidth=2.0, label=f"Dim {dim} ({len(dim_trajs)} runs)")
+        ax.plot(budget_grid, ecdf_vals, linewidth=2.0, color=DIM_COLORS[dim], label=f"D = {dim} ({len(dim_trajs)} runs)")
 
     all_hits = []
     for (dim, fid, inst), traj in trajectories.items():
@@ -229,22 +214,46 @@ def plot_ecdf(trajectories, fname="ES_ECDF.png"):
             budget_grid,
             [np.mean(all_hits <= b) for b in budget_grid],
             linestyle="--",
-            color="black",
+            color=INK,
             linewidth=2.0,
-            label=f"All Dimensions ({len(trajectories)} runs)",
+            label=f"all dimensions ({len(trajectories)} runs)",
         )
 
     ax.set_xscale("log")
     ax.set_xlim(1, 10_000)
     ax.set_ylim(0, 1.0)
-    ax.set_xlabel("Normalized Function Evaluations (Evaluations / Dimension)")
-    ax.set_ylabel("Fraction of (Run, Target) Pairs Solved (ECDF)")
-    ax.set_title("Empirical Cumulative Distribution Function (ECDF) Across BBOB Suite")
-    ax.grid(True, which="both", linestyle=":", alpha=0.6)
-    ax.legend(loc="upper left")
+    ax.set_xlabel("evaluations / D")
+    ax.set_ylabel("fraction of (run, target) pairs reached")
+    ax.set_title("ECDF of the (15,105)-ES over 24 BBOB functions x 25 instances, 51 targets $10^2$ to $10^{-8}$", fontsize=10)
+    ax.grid(True, which="major", color="#e6e6e6", linewidth=0.6)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.legend(loc="upper left", frameon=False, fontsize=9)
     plt.tight_layout()
     plt.savefig(fname, dpi=300, bbox_inches="tight")
     plt.close(fig)
+    print(f"Saved {fname}")
+
+
+def write_latex_table(csv_path="es_summary.csv", fname="es_table.tex"):
+    # per function and dimension: median final precision and number of the 25 runs with delta f <= 1e-8
+    import csv
+    rows = list(csv.DictReader(open(csv_path)))
+    lines = []
+    for fid in FIDS:
+        cells = [f"F{fid} & {FUNCTION_NAMES[fid - 1]}"]
+        for dim in DIMENSIONS:
+            prec = [max(float(r["best_precision"]), 0.0) for r in rows
+                    if int(r["dimension"]) == dim and int(r["function_id"]) == fid]
+            med = float(np.median(prec))
+            med_txt = "0" if med == 0 else (f"{med:.1e}".replace("e-0", "e-").replace("e+0", "e+"))
+            if med != 0:
+                mant, ex = med_txt.split("e")
+                med_txt = f"${mant}\\cdot10^{{{int(ex)}}}$"
+            solved = sum(p <= 1e-8 for p in prec)
+            cells.append(f"{med_txt} & {solved}")
+        lines.append(" & ".join(cells) + r" \\")
+    open(fname, "w").write("\n".join(lines) + "\n")
     print(f"Saved {fname}")
 
 
@@ -253,3 +262,4 @@ if __name__ == "__main__":
     print(f"Loaded {len(trajs)} run trajectories from IOH JSON/DAT logs.")
     plot_20d_ert(trajs, "ES_20D_ERT.png")
     plot_ecdf(trajs, "ES_ECDF.png")
+    write_latex_table("es_summary.csv", "es_table.tex")

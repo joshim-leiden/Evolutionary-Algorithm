@@ -7,7 +7,7 @@ from s5012759_s5003733_GA import (
 )
 
 budget = 100_000
-TARGET_RUN_BUDGET = 5000
+TARGET_RUN_BUDGET = 5000  # budget of the final evaluation the tuning aims at
 
 CANDIDATE_CONFIGS: List[Dict] = [
     {"population_size": 50, "mutation_rate": 0.01, "crossover_rate": 0.5, "tournament_size": 3, "elitism": 2},
@@ -25,22 +25,6 @@ CANDIDATE_CONFIGS: List[Dict] = [
 ]
 
 
-def run_configuration(problem, config: Dict, seed: int, eval_budget: int = TARGET_RUN_BUDGET) -> float:
-    # resetting  problem and running the GA once with a given hyperparameter dictionary and seed
-    problem.reset()
-    fitness = s5012759_s5003733_GA(
-        problem,
-        population_size=config["population_size"],
-        mutation_rate=config["mutation_rate"],
-        crossover_rate=config["crossover_rate"],
-        tournament_size=config["tournament_size"],
-        elitism=config["elitism"],
-        evaluation_budget=eval_budget,
-        seed=seed,
-    )
-    return float(fitness)
-
-
 def tune_hyperparameters(tuning_budget: int = budget) -> Optional[Dict]:
     # evaluating candidate configurations across F18/F23 within the tuning budget and returning the top shared setting
     rng = np.random.default_rng(42)
@@ -49,13 +33,16 @@ def tune_hyperparameters(tuning_budget: int = budget) -> Optional[Dict]:
     best_config: Optional[Dict] = None
 
     total_evaluations = 0
-    repetitions_per_config = 4
+    # budget allocation: few repetitions but long runs (40% of the 5,000-evaluation target),
+    # because very short runs favour small populations that converge fastest
+    # 12 configs x 2 repetitions x 2 problems x 2,000 evals = 96,000 <= 100,000
+    repetitions_per_config = 2
+    run_budget = 2000
 
-    # 12 configs x 4 repetitions x 2 problems x 1041 evals = 99,936 <= 100,000
-    run_budget = 1041
-
-    baseline_f18 = 4.12824589336
-    baseline_f23 = 6.35
+    # normalising by the optimum / best-known value puts both problems on a [.., 1] scale
+    # F18: best-known merit factor for n=50 (E=153, Packebusch & Mertens 2016); F23: 7 queens on a 7x7 board
+    baseline_f18 = 8.17
+    baseline_f23 = 7.0
 
     problem_f18, logger_f18 = create_problem(18, 50, instance=1, folder_name="tuning_f18")
     problem_f23, logger_f23 = create_problem(23, 49, instance=1, folder_name="tuning_f23")

@@ -43,8 +43,8 @@ def _rotation_matrix_from_angles(dim: int, angles: np.ndarray) -> np.ndarray:
 
 def s5012759_s5003733_ES(
     problem,
-    mu: int = 4,
-    lam: int = 16,
+    mu: int = 15,
+    lam: int = 105,
     selection_mode: str = "comma",
     recombination_mode: str = "intermediate",
     mutation_mode: str = "individual_sigma",
@@ -127,7 +127,7 @@ def s5012759_s5003733_ES(
     best_evaluation = int(problem.state.evaluations) - start_evaluations
 
     # sorting parents from lowest (best) to highest objective value
-    order = np.argsort(parents_f)
+    order = np.argsort(parents_f, kind="stable")
     parents_x = [parents_x[int(i)] for i in order]
     parents_s = [parents_s[int(i)] for i in order]
     parents_a = [parents_a[int(i)] for i in order]
@@ -283,7 +283,8 @@ def s5012759_s5003733_ES(
             pool_f = offspring_f
 
         keep_count = min(mu, len(pool_x))
-        best_indices = np.argsort(pool_f)[:keep_count]
+        # stable sort: ties (e.g. on plateaus of F7) are broken identically on every platform
+        best_indices = np.argsort(pool_f, kind="stable")[:keep_count]
 
         parents_x = [pool_x[int(i)] for i in best_indices]
         parents_s = [pool_s[int(i)] for i in best_indices]
@@ -295,141 +296,119 @@ def s5012759_s5003733_ES(
 
 
 def create_problem(fid: int, dim: int = dimension, instance: int = 1):
-    # declaration of problems to be tested
-    problem = get_problem(
+    # declaration of the BBOB problem to be tested
+    return get_problem(
         fid,
         dimension=dim,
         instance=instance,
         problem_class=ProblemClass.BBOB,
     )
 
-    # creating default logger compatible with IOHanalyzer
-    l = logger.Analyzer(
+
+def create_logger(folder_name: str = "run"):
+    # creating a logger compatible with IOHanalyzer; one logger collects all runs of a dimension
+    return logger.Analyzer(
         root="data",
-        folder_name="run",
+        folder_name=folder_name,
         algorithm_name="evolution strategy",
-        algorithm_info="Practical assignment part2 of the EA course",
+        algorithm_info="(15,105)-ES, comma, intermediate, individual_sigma",
     )
 
-    # attaching logger to the problem
-    problem.attach_logger(l)
-    return problem, l
+
+# suggested configuration (used for all 1,800 benchmark runs in the report);
+# chosen over (4,16), plus selection, one-sigma, correlated and global variants in a 5D/20D comparison
+ES_SETTINGS = {
+    "mu": 15,
+    "lam": 105,
+    "selection_mode": "comma",
+    "recombination_mode": "intermediate",
+    "mutation_mode": "individual_sigma",
+    "initial_sigma": 1.5,
+}
+
+DIMENSIONS = [2, 5, 20]
+INSTANCES = list(range(1, 26))
+FIDS = list(range(1, 25))
+CSV_FIELDS = [
+    "dimension",
+    "function_id",
+    "instance",
+    "best_fitness",
+    "optimum",
+    "best_precision",
+    "evaluations_to_best",
+    "evaluations_used",
+]
 
 
-if __name__ == "__main__":
-    # full benchmark settings
-    dimensions_to_run = [2, 5, 20]
-    instances_to_run = list(range(1, 26))
-    fids_to_run = list(range(1, 25))
-
-    es_settings = {
-        "mu": 4,
-        "lam": 16,
-        "selection_mode": "comma",
-        "recombination_mode": "intermediate",
-        "mutation_mode": "individual_sigma",
-        "initial_sigma": 1.5,
-    }
-
-    # one row is stored for every function/dimension/instance run
+def run_benchmark(dimensions_to_run: List[int]) -> List[dict]:
+    # running the ES on every function/instance of the given dimensions; every run has its own fixed seed
     all_results = []
 
     for dim in dimensions_to_run:
         run_budget = 10_000 * dim
+        _logger = create_logger(folder_name=f"run_{dim}D")
 
-        for fid in fids_to_run:
-            function_results = []
+        for fid in FIDS:
+            function_precisions = []
 
-            for instance in instances_to_run:
-                prob, _logger = create_problem(
-                    fid=fid,
-                    dim=dim,
-                    instance=instance,
-                )
-
+            for instance in INSTANCES:
+                prob = create_problem(fid=fid, dim=dim, instance=instance)
+                prob.attach_logger(_logger)
                 try:
                     best_fitness, best_eval, evals_used = s5012759_s5003733_ES(
                         prob,
-                        **es_settings,
+                        **ES_SETTINGS,
                         max_evaluations=run_budget,
                         seed=42 + fid * 1000 + instance * 10 + dim,
                     )
+                    optimum = float(prob.optimum.y)
                 finally:
                     prob.reset()
                     prob.detach_logger()
-                    # keeping the IOH data file
-                    with redirect_stdout(io.StringIO()):
-                        _logger.close()
 
-                row = {
-                    "dimension": dim,
-                    "function_id": fid,
-                    "instance": instance,
-                    "best_fitness": best_fitness,
-                    "evaluations_to_best": best_eval,
-                    "evaluations_used": evals_used,
-                }
-                all_results.append(row)
-                function_results.append(best_fitness)
-
-            # printing one compact summary after all 25 instances
-
-            valid = [v for v in function_results if v is not None]
-            if valid:
-                mean_value = statistics.mean(valid)
-                std_value = statistics.stdev(valid) if len(valid) > 1 else 0.0
-                print(
-                    f"Dimension {dim:2d} | F{fid:02d} | "
-                    f"runs={len(valid):2d} | "
-                    f"best={min(valid):.6g} | "
-                    f"mean={mean_value:.6g} | "
-                    f"worst={max(valid):.6g} | "
-                    f"std={std_value:.6g}"
+                precision = best_fitness - optimum  # delta f = f(x_best) - f_opt
+                all_results.append(
+                    {
+                        "dimension": dim,
+                        "function_id": fid,
+                        "instance": instance,
+                        "best_fitness": best_fitness,
+                        "optimum": optimum,
+                        "best_precision": precision,
+                        "evaluations_to_best": best_eval,
+                        "evaluations_used": evals_used,
+                    }
                 )
+                function_precisions.append(precision)
 
-    # saving all individual run results in one CSV file
-    csv_filename = "es_summary.csv"
-    with open(csv_filename, "w", newline="", encoding="utf-8") as csv_file:
-        fieldnames = [
-            "dimension",
-            "function_id",
-            "instance",
-            "best_fitness",
-            "evaluations_to_best",
-            "evaluations_used",
-        ]
-        writer = csv.DictWriter(csv_file, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(all_results)
-
-    print("\nEXPERIMENT FINISHED ")
-    print(f"Individual run results saved to: {csv_filename}")
-    print("\nSUMMARY BY DIMENSION AND FUNCTION")
-    print(
-        "DIM | FID | RUNS | BEST | MEAN | WORST | STD | "
-        "AVG EVALS TO BEST"
-    )
-
-    # recalculating and printing a final summary table from the stored rows
-    for dim in dimensions_to_run:
-        for fid in fids_to_run:
-            group = [
-                r
-                for r in all_results
-                if r["dimension"] == dim
-                and r["function_id"] == fid
-                and r["best_fitness"] is not None
-            ]
-            if not group:
-                continue
-
-            values = [r["best_fitness"] for r in group]
-            evals_to_best = [r["evaluations_to_best"] for r in group]
-            std_value = statistics.stdev(values) if len(values) > 1 else 0.0
-
+            # one compact summary line after all 25 instances (in terms of delta f)
             print(
-                f"{dim:3d} | {fid:3d} | {len(group):4d} | "
-                f"{min(values):.6g} | {statistics.mean(values):.6g} | "
-                f"{max(values):.6g} | {std_value:.6g} | "
-                f"{statistics.mean(evals_to_best):.1f}"
+                f"Dimension {dim:2d} | F{fid:02d} | runs={len(function_precisions):2d} | "
+                f"median df={statistics.median(function_precisions):.3e} | "
+                f"best df={min(function_precisions):.3e} | "
+                f"worst df={max(function_precisions):.3e} | "
+                f"solved(df<=1e-8)={sum(p <= 1e-8 for p in function_precisions)}/25",
+                flush=True,
             )
+
+        with redirect_stdout(io.StringIO()):
+            _logger.close()
+
+    return all_results
+
+
+def write_csv(rows: List[dict], csv_filename: str = "es_summary.csv") -> None:
+    with open(csv_filename, "w", newline="", encoding="utf-8") as csv_file:
+        writer = csv.DictWriter(csv_file, fieldnames=CSV_FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+if __name__ == "__main__":
+    # full benchmark: 3 dimensions x 24 functions x 25 instances = 1,800 runs, budget 10,000 * D each
+    results = run_benchmark(DIMENSIONS)
+    write_csv(results, "es_summary.csv")
+    print("\nEXPERIMENT FINISHED")
+    print("Individual run results saved to: es_summary.csv")
+    print("IOH logs saved to: data/run_2D, data/run_5D, data/run_20D")

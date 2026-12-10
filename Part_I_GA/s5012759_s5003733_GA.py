@@ -4,20 +4,34 @@ from ioh import get_problem, logger, ProblemClass
 
 budget = 5000
 
+# tuned shared setting returned by s5012759_s5003733_tuning.py (used for all results in the report)
+TUNED_PARAMS = {
+    "population_size": 50,
+    "mutation_rate": 0.02,
+    "crossover_rate": 0.7,
+    "tournament_size": 3,
+    "elitism": 2,
+}
+
+# when no seed is passed, each call draws a fresh seed from this fixed stream, so repeated
+# calls (e.g. 20 independent runs) differ from each other but are still reproducible
+_SEED_STREAM = np.random.default_rng(42)
+
 
 def s5012759_s5003733_GA(
     problem,
-    population_size: int = 50,
-    mutation_rate: Optional[float] = None,
-    crossover_rate: float = 0.8,
-    tournament_size: int = 3,
-    elitism: int = 2,
+    population_size: int = TUNED_PARAMS["population_size"],
+    mutation_rate: Optional[float] = TUNED_PARAMS["mutation_rate"],
+    crossover_rate: float = TUNED_PARAMS["crossover_rate"],
+    tournament_size: int = TUNED_PARAMS["tournament_size"],
+    elitism: int = TUNED_PARAMS["elitism"],
     evaluation_budget: int = budget,
-    seed: int = 42,
+    seed: Optional[int] = None,
 ) -> float:
 
     # runs a binary-encoded elitist GA with tournament selection, uniform crossover and bit-flip mutation within budget
-    rng = np.random.default_rng(seed)
+    if seed is None:
+        seed = int(_SEED_STREAM.integers(0, 2**31 - 1))
     rng = np.random.default_rng(seed)
     dimension = problem.meta_data.n_variables
 
@@ -52,7 +66,9 @@ def s5012759_s5003733_GA(
         return population[winner].copy()
 
     while (problem.state.evaluations - start_evaluations) < evaluation_budget:
-        sorted_indices = np.argsort(fitness)[::-1]
+        # stable sort on -fitness: best first, ties keep their current order, so the
+        # result is identical on every platform/NumPy build (default argsort is not)
+        sorted_indices = np.argsort(-fitness, kind="stable")
         population = population[sorted_indices]
         fitness = fitness[sorted_indices]
 
@@ -132,73 +148,43 @@ def summarize_runs(values) -> dict:
     }
 
 
-if __name__ == "__main__":
-    population_size = 50
-    mutation_rate = 0.02
-    crossover_rate = 0.5
-    tournament_size = 3
-    elitism = 2
-    number_of_runs = 20
-
-    print("\nFINAL EVALUATION: F18 (LABS)")
-    results_f18 = []
-
-    for run in range(number_of_runs):
-        problem, l = create_problem(18, 50, instance=1, folder_name="run_f18")
-        try:
+def evaluate_final(fid: int, dimension: int, number_of_runs: int = 20) -> list:
+    # 20 independent runs of the tuned GA (seeds 42..61), all logged into one IOH folder per problem
+    problem, l = create_problem(fid, dimension, instance=1, folder_name=f"run_f{fid}")
+    results = []
+    try:
+        for run in range(number_of_runs):
             fitness = s5012759_s5003733_GA(
                 problem,
-                population_size=population_size,
-                mutation_rate=mutation_rate,
-                crossover_rate=crossover_rate,
-                tournament_size=tournament_size,
-                elitism=elitism,
+                **TUNED_PARAMS,
                 evaluation_budget=budget,
                 seed=42 + run,
             )
-            results_f18.append(fitness)
-            print(f"F18 | Run {run + 1:2d} | Best fitness: {fitness:.6f}")
-        finally:
-            problem.reset()
-            problem.detach_logger()
-            l.close()
+            results.append(fitness)
+            print(f"F{fid} | Run {run + 1:2d} | Best fitness: {fitness:.6f}")
+            problem.reset()  # necessary after each independent run
+    finally:
+        problem.detach_logger()
+        l.close()
+    return results
 
-    stats_f18 = summarize_runs(results_f18)
-    print("\nF18 FINAL STATISTICS")
-    print(f"Best fitness: {stats_f18['best']:.6f}")
-    print(f"Mean fitness: {stats_f18['mean']:.6f}")
-    print(f"Worst fitness: {stats_f18['worst']:.6f}")
-    print(f"Standard deviation: {stats_f18['std']:.6f}")
+
+def print_stats(name: str, results: list) -> None:
+    stats = summarize_runs(results)
+    print(f"\n{name} FINAL STATISTICS")
+    print(f"Best fitness: {stats['best']:.6f}")
+    print(f"Mean fitness: {stats['mean']:.6f}")
+    print(f"Worst fitness: {stats['worst']:.6f}")
+    print(f"Standard deviation: {stats['std']:.6f}")
+
+
+if __name__ == "__main__":
+    print("\nFINAL EVALUATION: F18 (LABS)")
+    results_f18 = evaluate_final(18, 50)
+    print_stats("F18", results_f18)
 
     print("\nFINAL EVALUATION: F23 (N-Queens)")
-    results_f23 = []
-
-    for run in range(number_of_runs):
-        problem, l = create_problem(23, 49, instance=1, folder_name="run_f23")
-        try:
-            fitness = s5012759_s5003733_GA(
-                problem,
-                population_size=population_size,
-                mutation_rate=mutation_rate,
-                crossover_rate=crossover_rate,
-                tournament_size=tournament_size,
-                elitism=elitism,
-                evaluation_budget=budget,
-                seed=42 + run,
-            )
-            results_f23.append(fitness)
-            print(f"F23 | Run {run + 1:2d} | Best fitness: {fitness:.6f}")
-        finally:
-            problem.reset()
-            problem.detach_logger()
-            l.close()
-
-    stats_f23 = summarize_runs(results_f23)
-    print("\nF23 FINAL STATISTICS")
-    print("-----------------------------------")
-    print(f"Best fitness: {stats_f23['best']:.6f}")
-    print(f"Mean fitness: {stats_f23['mean']:.6f}")
-    print(f"Worst fitness: {stats_f23['worst']:.6f}")
-    print(f"Standard deviation: {stats_f23['std']:.6f}")
+    results_f23 = evaluate_final(23, 49)
+    print_stats("F23", results_f23)
 
     print("\nFINAL EVALUATION COMPLETED")

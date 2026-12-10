@@ -1,0 +1,40 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 5, 
+	"function_name": "LinearSlope", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "(15,105)-ES, comma, intermediate, individual_sigma"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 5,
+		"path": "data_f5_LinearSlope/IOHprofiler_f5_DIM5.dat",
+		"runs": [
+			{"instance": 1, "evals": 50000, "best": {"evals": 666, "y": 0, "x": [5, 5, 5, 5, -5]}},
+			{"instance": 2, "evals": 50000, "best": {"evals": 936, "y": 0, "x": [5, -5, -5, 5, -5]}},
+			{"instance": 3, "evals": 50000, "best": {"evals": 593, "y": 0, "x": [-5, -5, -5, 5, -5]}},
+			{"instance": 4, "evals": 50000, "best": {"evals": 677, "y": 0, "x": [-5, -5, 5, 5, -5]}},
+			{"instance": 5, "evals": 50000, "best": {"evals": 675, "y": 0, "x": [5, 5, 5, -5, -5]}},
+			{"instance": 6, "evals": 50000, "best": {"evals": 519, "y": 0, "x": [5, 5, -5, -5, -5]}},
+			{"instance": 7, "evals": 50000, "best": {"evals": 1012, "y": 0, "x": [-5, -5, 5, 5, -5]}},
+			{"instance": 8, "evals": 50000, "best": {"evals": 266, "y": 0, "x": [-5, 5, 5, -5, -5]}},
+			{"instance": 9, "evals": 50000, "best": {"evals": 496, "y": 0, "x": [-5, -5, 5, 5, 5]}},
+			{"instance": 10, "evals": 50000, "best": {"evals": 511, "y": 0, "x": [5, 5, -5, -5, 5]}},
+			{"instance": 11, "evals": 50000, "best": {"evals": 615, "y": 0, "x": [5, -5, -5, -5, -5]}},
+			{"instance": 12, "evals": 50000, "best": {"evals": 484, "y": 0, "x": [-5, -5, -5, 5, 5]}},
+			{"instance": 13, "evals": 50000, "best": {"evals": 732, "y": 0, "x": [5, 5, 5, 5, -5]}},
+			{"instance": 14, "evals": 50000, "best": {"evals": 1071, "y": 0, "x": [5, -5, 5, 5, -5]}},
+			{"instance": 15, "evals": 50000, "best": {"evals": 748, "y": 0, "x": [5, -5, 5, -5, 5]}},
+			{"instance": 16, "evals": 50000, "best": {"evals": 395, "y": 0, "x": [-5, -5, -5, 5, -5]}},
+			{"instance": 17, "evals": 50000, "best": {"evals": 655, "y": 0, "x": [-5, 5, 5, 5, 5]}},
+			{"instance": 18, "evals": 50000, "best": {"evals": 800, "y": 0, "x": [-5, 5, -5, 5, 5]}},
+			{"instance": 19, "evals": 50000, "best": {"evals": 712, "y": 0, "x": [-5, -5, 5, 5, -5]}},
+			{"instance": 20, "evals": 50000, "best": {"evals": 775, "y": 0, "x": [-5, -5, -5, -5, -5]}},
+			{"instance": 21, "evals": 50000, "best": {"evals": 675, "y": 0, "x": [-5, 5, -5, 5, -5]}},
+			{"instance": 22, "evals": 50000, "best": {"evals": 350, "y": 0, "x": [-5, 5, -5, 5, 5]}},
+			{"instance": 23, "evals": 50000, "best": {"evals": 935, "y": 0, "x": [5, 5, 5, -5, 5]}},
+			{"instance": 24, "evals": 50000, "best": {"evals": 864, "y": 0, "x": [-5, -5, 5, -5, 5]}},
+			{"instance": 25, "evals": 50000, "best": {"evals": 555, "y": 0, "x": [5, 5, 5, 5, 5]}}
+		]}
+	]
+}
