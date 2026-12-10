@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 16, 
+	"function_name": "Weierstrass", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 5,
+		"path": "data_f16_Weierstrass/IOHprofiler_f16_DIM5.dat",
+		"runs": [
+			{"instance": 10, "evals": 50000, "best": {"evals": 31959, "y": 0.8556702307620088, "x": [-2.9296643072199124, -1.8256987260182178, 2.3621206426209076, 2.8675773916793443, 1.2273546702070186]}}
+		]}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 17, 
+	"function_name": "Schaffers10", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 5,
+		"path": "data_f17_Schaffers10/IOHprofiler_f17_DIM5.dat",
+		"runs": [
+			{"instance": 4, "evals": 50000, "best": {"evals": 49958, "y": 0.034633902911955394, "x": [-4.184654474299848, 2.0948429136077493, 1.6160165651859881, 1.7143487307235434, -3.644734061271548]}}
+		]}
+	]
+}

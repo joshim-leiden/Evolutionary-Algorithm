@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 23, 
+	"function_name": "Katsuura", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f23_Katsuura/IOHprofiler_f23_DIM20.dat",
+		"runs": [
+			{"instance": 5, "evals": 200000, "best": {"evals": 42572, "y": 1.6243696889252939, "x": [2.9797008830189498, 5, -0.9777395193463464, -1.1837419729974235, 3.2402734118416348, 1.5271766347656401, 0.8784023805133259, -2.970899004545653, -1.2966198897289813, 2.9127893491441625, 5, -0.15210983412720366, 5, -3.056065807451194, 2.161560798424171, -5, 4.156184645917918, -0.981687965727414, -5, -0.1934833290879565]}}
+		]}
+	]
+}

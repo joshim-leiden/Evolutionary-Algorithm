@@ -1,29 +1,26 @@
-import math
 import csv
 import io
+import math
 import statistics
 from contextlib import redirect_stdout
 from typing import List, Optional, Tuple
 
 import numpy as np
-# you need to install this package `ioh`. Please see documentations here:
-# https://iohprofiler.github.io/IOHexp/ and
-# https://pypi.org/project/ioh/
 from ioh import get_problem, logger, ProblemClass
 
 budget = 50000
 dimension = 10
 
 
-def _repair_bounds(x: np.ndarray, lower: float = -5.0,
-                   upper: float = 5.0) -> np.ndarray:
-    """Keep continuous candidate solutions inside the BBOB domain."""
+def _repair_bounds(
+    x: np.ndarray, lower: float = -5.0, upper: float = 5.0
+) -> np.ndarray:
+    # clipping candidate coordinates to the valid BBOB search bounds
     return np.clip(x, lower, upper)
 
 
-def _rotation_matrix_from_angles(dim: int,
-                                 angles: np.ndarray) -> np.ndarray:
-    """Build an orthogonal matrix from Givens rotation angles."""
+def _rotation_matrix_from_angles(dim: int, angles: np.ndarray) -> np.ndarray:
+    # constructing an orthogonal Givens rotation matrix from pairwise rotation angles
     rotation = np.eye(dim, dtype=float)
     index = 0
 
@@ -55,23 +52,12 @@ def s5012759_s5003733_ES(
     max_evaluations: Optional[int] = None,
     seed: Optional[int] = None,
 ):
-    """
-    Generational Evolution Strategy for continuous BBOB minimization.
-
-    Supported choices:
-      selection_mode: "comma" = (mu, lambda), "plus" = (mu + lambda)
-      recombination_mode: "intermediate" or "global"
-      mutation_mode: "one_sigma", "individual_sigma", or "correlated"
-
-    The function follows the professor's template and does not need
-    to return a value. IOH records each objective evaluation.
-    """
+    # running a generational evolution strategy on a BBOB problem using self-adaptation and selecting within budget
     rng = np.random.default_rng(seed)
-    dim = problem.meta_data.n_variables
+    dim = int(problem.meta_data.n_variables)
 
     run_budget = (
-        max_evaluations if max_evaluations is not None
-        else 10_000 * dim
+        int(max_evaluations) if max_evaluations is not None else 10_000 * dim
     )
 
     if run_budget <= 0:
@@ -82,9 +68,7 @@ def s5012759_s5003733_ES(
         raise ValueError(
             "recombination_mode must be 'intermediate' or 'global'."
         )
-    if mutation_mode not in (
-        "one_sigma", "individual_sigma", "correlated"
-    ):
+    if mutation_mode not in ("one_sigma", "individual_sigma", "correlated"):
         raise ValueError(
             "mutation_mode must be 'one_sigma', "
             "'individual_sigma', or 'correlated'."
@@ -104,24 +88,24 @@ def s5012759_s5003733_ES(
     min_sigma = 1e-8
     max_sigma = 5.0
 
-    start_evaluations = problem.state.evaluations
+    start_evaluations = int(problem.state.evaluations)
 
     def evaluate_individual(x: np.ndarray) -> float:
         bounded_x = _repair_bounds(x)
         return float(problem(bounded_x.tolist()))
 
-    # Random initial parent population.
+    # random initial parent population
     parents_x: List[np.ndarray] = []
     parents_s: List[np.ndarray] = []
     parents_a: List[np.ndarray] = []
     parents_f: List[float] = []
 
     initial_count = min(
-        mu, run_budget - (problem.state.evaluations - start_evaluations)
+        mu, run_budget - (int(problem.state.evaluations) - start_evaluations)
     )
 
     for _ in range(initial_count):
-        if problem.state.evaluations - start_evaluations >= run_budget:
+        if int(problem.state.evaluations) - start_evaluations >= run_budget:
             break
 
         x0 = rng.uniform(-5.0, 5.0, size=dim)
@@ -136,18 +120,18 @@ def s5012759_s5003733_ES(
         parents_f.append(f0)
 
     if not parents_x:
-        return None, None, problem.state.evaluations - start_evaluations
+        return None, None, int(problem.state.evaluations) - start_evaluations
 
-    # Track the best solution found during the entire run (not just survivors).
+    # tracking the best solution found during the entire run (not just survivors).
     best_fitness = min(parents_f)
-    best_evaluation = problem.state.evaluations - start_evaluations
+    best_evaluation = int(problem.state.evaluations) - start_evaluations
 
-    # Sort parents from lowest (best) to highest objective value.
+    # sorting parents from lowest (best) to highest objective value
     order = np.argsort(parents_f)
-    parents_x = [parents_x[i] for i in order]
-    parents_s = [parents_s[i] for i in order]
-    parents_a = [parents_a[i] for i in order]
-    parents_f = [parents_f[i] for i in order]
+    parents_x = [parents_x[int(i)] for i in order]
+    parents_s = [parents_s[int(i)] for i in order]
+    parents_a = [parents_a[int(i)] for i in order]
+    parents_f = [parents_f[int(i)] for i in order]
 
     def recombine() -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         parent_count = len(parents_x)
@@ -160,15 +144,17 @@ def s5012759_s5003733_ES(
             )
 
         if recombination_mode == "global":
-            # Each coordinate is sampled from a randomly chosen parent.
+            # each coordinate is sampled from a randomly chosen parent
             x_indices = rng.integers(0, parent_count, size=dim)
             s_indices = rng.integers(0, parent_count, size=dim)
 
             x_recombined = np.array(
-                [parents_x[x_indices[d]][d] for d in range(dim)]
+                [parents_x[int(x_indices[d])][d] for d in range(dim)],
+                dtype=float,
             )
             s_recombined = np.array(
-                [parents_s[s_indices[d]][d] for d in range(dim)]
+                [parents_s[int(s_indices[d])][d] for d in range(dim)],
+                dtype=float,
             )
 
             if number_of_angles > 0:
@@ -177,25 +163,25 @@ def s5012759_s5003733_ES(
                 )
                 a_recombined = np.array(
                     [
-                        parents_a[a_indices[k]][k]
+                        parents_a[int(a_indices[k])][k]
                         for k in range(number_of_angles)
-                    ]
+                    ],
+                    dtype=float,
                 )
             else:
                 a_recombined = np.zeros(0, dtype=float)
 
             return x_recombined, s_recombined, a_recombined
 
-        # Intermediate recombination of two randomly selected parents.
+        # intermediate recombination of two randomly selected parents
         i1, i2 = rng.choice(parent_count, size=2, replace=False)
+        i1, i2 = int(i1), int(i2)
 
         x_recombined = 0.5 * (parents_x[i1] + parents_x[i2])
         s_recombined = 0.5 * (parents_s[i1] + parents_s[i2])
 
         if number_of_angles > 0:
-            a_recombined = 0.5 * (
-                parents_a[i1] + parents_a[i2]
-            )
+            a_recombined = 0.5 * (parents_a[i1] + parents_a[i2])
         else:
             a_recombined = np.zeros(0, dtype=float)
 
@@ -206,7 +192,6 @@ def s5012759_s5003733_ES(
         s_recombined: np.ndarray,
         a_recombined: np.ndarray,
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-
         global_factor = math.exp(tau_prime * float(rng.normal()))
 
         if mutation_mode == "one_sigma":
@@ -218,10 +203,7 @@ def s5012759_s5003733_ES(
                 )
             )
             new_sigmas = np.full(dim, sigma_value, dtype=float)
-            new_x = (
-                x_recombined
-                + sigma_value * rng.normal(size=dim)
-            )
+            new_x = x_recombined + sigma_value * rng.normal(size=dim)
             return _repair_bounds(new_x), new_sigmas, a_recombined
 
         local_factors = np.exp(tau * rng.normal(size=dim))
@@ -232,9 +214,8 @@ def s5012759_s5003733_ES(
         )
 
         if mutation_mode == "correlated" and number_of_angles > 0:
-            new_angles = (
-                a_recombined
-                + beta_angle * rng.normal(size=number_of_angles)
+            new_angles = a_recombined + beta_angle * rng.normal(
+                size=number_of_angles
             )
             new_angles = (
                 (new_angles + math.pi) % (2.0 * math.pi)
@@ -246,15 +227,14 @@ def s5012759_s5003733_ES(
 
             return _repair_bounds(new_x), new_sigmas, new_angles
 
-        # Individual sigma mutation (one strategy parameter per coordinate).
+        # individual sigma mutation (one strategy parameter per coordinate)
         new_x = x_recombined + new_sigmas * rng.normal(size=dim)
         return _repair_bounds(new_x), new_sigmas, a_recombined
 
-    # Generational ES loop.
-    while problem.state.evaluations - start_evaluations < run_budget:
-        remaining = (
-            run_budget
-            - (problem.state.evaluations - start_evaluations)
+    # generational ES loop
+    while int(problem.state.evaluations) - start_evaluations < run_budget:
+        remaining = run_budget - (
+            int(problem.state.evaluations) - start_evaluations
         )
         generation_size = min(lam, remaining)
 
@@ -267,13 +247,15 @@ def s5012759_s5003733_ES(
         offspring_f: List[float] = []
 
         for _ in range(generation_size):
-            if problem.state.evaluations - start_evaluations >= run_budget:
+            if int(problem.state.evaluations) - start_evaluations >= run_budget:
                 break
 
             x_rec, s_rec, a_rec = recombine()
             x_child, s_child, a_child = mutate(x_rec, s_rec, a_rec)
             f_child = evaluate_individual(x_child)
-            current_evaluations = problem.state.evaluations - start_evaluations
+            current_evaluations = (
+                int(problem.state.evaluations) - start_evaluations
+            )
             if f_child < best_fitness:
                 best_fitness = f_child
                 best_evaluation = current_evaluations
@@ -286,14 +268,15 @@ def s5012759_s5003733_ES(
         if not offspring_x:
             break
 
-        # Select the next generation. BBOB is a minimization benchmark.
+        # selecting the next generation
+        # BBOB is minimization benchmark
         if selection_mode == "plus":
             pool_x = parents_x + offspring_x
             pool_s = parents_s + offspring_s
             pool_a = parents_a + offspring_a
             pool_f = parents_f + offspring_f
         else:
-            # Comma selection: parents are not eligible for survival.
+            # comma selection- parents are not eligible for survival
             pool_x = offspring_x
             pool_s = offspring_s
             pool_a = offspring_a
@@ -302,17 +285,17 @@ def s5012759_s5003733_ES(
         keep_count = min(mu, len(pool_x))
         best_indices = np.argsort(pool_f)[:keep_count]
 
-        parents_x = [pool_x[i] for i in best_indices]
-        parents_s = [pool_s[i] for i in best_indices]
-        parents_a = [pool_a[i] for i in best_indices]
-        parents_f = [pool_f[i] for i in best_indices]
+        parents_x = [pool_x[int(i)] for i in best_indices]
+        parents_s = [pool_s[int(i)] for i in best_indices]
+        parents_a = [pool_a[int(i)] for i in best_indices]
+        parents_f = [pool_f[int(i)] for i in best_indices]
 
-    evaluations_used = problem.state.evaluations - start_evaluations
+    evaluations_used = int(problem.state.evaluations) - start_evaluations
     return best_fitness, best_evaluation, evaluations_used
 
 
 def create_problem(fid: int, dim: int = dimension, instance: int = 1):
-    # Declaration of problems to be tested.
+    # declaration of problems to be tested
     problem = get_problem(
         fid,
         dimension=dim,
@@ -320,9 +303,7 @@ def create_problem(fid: int, dim: int = dimension, instance: int = 1):
         problem_class=ProblemClass.BBOB,
     )
 
-    # Create default logger compatible with IOHanalyzer.
-    # 'root' indicates where the output files are stored.
-    # Compress the folder 'run' and upload it to IOHanalyzer if required.
+    # creating default logger compatible with IOHanalyzer
     l = logger.Analyzer(
         root="data",
         folder_name="run",
@@ -330,13 +311,13 @@ def create_problem(fid: int, dim: int = dimension, instance: int = 1):
         algorithm_info="Practical assignment part2 of the EA course",
     )
 
-    # Attach the logger to the problem.
+    # attaching logger to the problem
     problem.attach_logger(l)
     return problem, l
 
 
 if __name__ == "__main__":
-    # Full benchmark settings from the assignment.
+    # full benchmark settings
     dimensions_to_run = [2, 5, 20]
     instances_to_run = list(range(1, 26))
     fids_to_run = list(range(1, 25))
@@ -350,7 +331,7 @@ if __name__ == "__main__":
         "initial_sigma": 1.5,
     }
 
-    # One row is stored for every function/dimension/instance run.
+    # one row is stored for every function/dimension/instance run
     all_results = []
 
     for dim in dimensions_to_run:
@@ -367,17 +348,16 @@ if __name__ == "__main__":
                 )
 
                 try:
-                    best_fitness, best_eval, evals_used = (
-                        s5012759_s5003733_ES(
-                            prob,
-                            **es_settings,
-                            max_evaluations=run_budget,
-                            seed=42 + fid * 1000 + instance * 10 + dim,
-                        )
+                    best_fitness, best_eval, evals_used = s5012759_s5003733_ES(
+                        prob,
+                        **es_settings,
+                        max_evaluations=run_budget,
+                        seed=42 + fid * 1000 + instance * 10 + dim,
                     )
                 finally:
-                    # Keep the IOH data files, but suppress its lengthy
-                    # per-run JSON printout in the terminal.
+                    prob.reset()
+                    prob.detach_logger()
+                    # keeping the IOH data file
                     with redirect_stdout(io.StringIO()):
                         _logger.close()
 
@@ -392,8 +372,8 @@ if __name__ == "__main__":
                 all_results.append(row)
                 function_results.append(best_fitness)
 
-            # Print one compact summary after all 25 instances of this
-            # function and dimension have finished.
+            # printing one compact summary after all 25 instances
+
             valid = [v for v in function_results if v is not None]
             if valid:
                 mean_value = statistics.mean(valid)
@@ -407,7 +387,7 @@ if __name__ == "__main__":
                     f"std={std_value:.6g}"
                 )
 
-    # Save all individual run results in one CSV file.
+    # saving all individual run results in one CSV file
     csv_filename = "es_summary.csv"
     with open(csv_filename, "w", newline="", encoding="utf-8") as csv_file:
         fieldnames = [
@@ -422,19 +402,20 @@ if __name__ == "__main__":
         writer.writeheader()
         writer.writerows(all_results)
 
-    print("\\n========== EXPERIMENT FINISHED ==========")
+    print("\nEXPERIMENT FINISHED ")
     print(f"Individual run results saved to: {csv_filename}")
-    print("\\nSUMMARY BY DIMENSION AND FUNCTION")
+    print("\nSUMMARY BY DIMENSION AND FUNCTION")
     print(
         "DIM | FID | RUNS | BEST | MEAN | WORST | STD | "
         "AVG EVALS TO BEST"
     )
 
-    # Recalculate and print a final summary table from the stored rows.
+    # recalculating and printing a final summary table from the stored rows
     for dim in dimensions_to_run:
         for fid in fids_to_run:
             group = [
-                r for r in all_results
+                r
+                for r in all_results
                 if r["dimension"] == dim
                 and r["function_id"] == fid
                 and r["best_fitness"] is not None

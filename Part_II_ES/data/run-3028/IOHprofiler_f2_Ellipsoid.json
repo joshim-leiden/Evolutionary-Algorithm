@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 2, 
+	"function_name": "Ellipsoid", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f2_Ellipsoid/IOHprofiler_f2_DIM20.dat",
+		"runs": [
+			{"instance": 1, "evals": 200000, "best": {"evals": 109284, "y": 1.1867152592838503e-10, "x": [1.2071962044999027, 0.4480019316339244, 3.5544002920178412, 2.386399522098136, 1.7855994191145748, 2.68879967558565, 2.3216004035341644, -0.09039984719117279, -1.1104000373776557, 2.604000090976466, 0.8832000895643792, 1.5575999449695668, 3.9775999733679877, -1.419199994232817, -1.5335999972323804, -3.7687999904295637, -3.0615999947027666, 3.063199997452717, -2.379999998003369, 1.9200000052010515]}}
+		]}
+	]
+}

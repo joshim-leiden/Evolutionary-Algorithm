@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 15, 
+	"function_name": "RastriginRotated", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f15_RastriginRotated/IOHprofiler_f15_DIM20.dat",
+		"runs": [
+			{"instance": 3, "evals": 200000, "best": {"evals": 165250, "y": 25.868915333234263, "x": [-0.9512224389877071, -1.1846941725333866, -1.757609449423598, 1.256153663639514, -3.342772430380576, 4.399413111315516, -2.7673711683774425, 1.0595567101896666, -2.148273451616397, 4.161337761489262, 0.8959620404491725, -0.26006458812042527, -2.602904111101954, 3.2869719320976203, -1.6141760327567232, -3.2280639881753923, -1.4093421373144153, -1.08100114682205, 3.6899602710299892, -0.2646867116727247]}}
+		]}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 24, 
+	"function_name": "LunacekBiRastrigin", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 5,
+		"path": "data_f24_LunacekBiRastrigin/IOHprofiler_f24_DIM5.dat",
+		"runs": [
+			{"instance": 22, "evals": 50000, "best": {"evals": 11096, "y": 9.882183855452592, "x": [-2.5010809672184946, 0.9848471547131474, -1.4529874029316603, -1.5664081028594927, -1.5153957213495024]}}
+		]}
+	]
+}

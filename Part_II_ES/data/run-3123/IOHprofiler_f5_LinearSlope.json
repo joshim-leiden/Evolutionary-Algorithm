@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 5, 
+	"function_name": "LinearSlope", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f5_LinearSlope/IOHprofiler_f5_DIM20.dat",
+		"runs": [
+			{"instance": 21, "evals": 200000, "best": {"evals": 143105, "y": 1.6443759361819543, "x": [-5, 4.916431575912464, -5, 5, -4.806440275504955, 4.931612764178744, -4.902049248553258, -4.962855179657894, -4.921165855597712, -5, -4.995932944301764, 4.9847165042038615, 5, 4.951771844974334, -4.989910121607362, -5, 5, 4.977576921849579, -5, 4.99226283026156]}}
+		]}
+	]
+}

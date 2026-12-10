@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 19, 
+	"function_name": "GriewankRosenbrock", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 5,
+		"path": "data_f19_GriewankRosenbrock/IOHprofiler_f19_DIM5.dat",
+		"runs": [
+			{"instance": 25, "evals": 50000, "best": {"evals": 28478, "y": 0.4771539027360898, "x": [-0.6049308532663222, -0.7711095680968357, -1.4484266094890124, 2.453726554473602, -0.31244340852837627]}}
+		]}
+	]
+}

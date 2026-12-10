@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 3, 
+	"function_name": "Rastrigin", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f3_Rastrigin/IOHprofiler_f3_DIM20.dat",
+		"runs": [
+			{"instance": 20, "evals": 200000, "best": {"evals": 23270, "y": 20.894130123421746, "x": [0.20640008033170087, -4.233158037108272, -0.13448900257964608, -2.144054702034766, 0.8911999167152013, 0.39599933142530763, -1.3096001358979086, -1.6047602099241893, -2.0697691103188025, 2.591827481109905, 1.5601221461216948, 0.6603819433045925, 1.8082234187045672, 0.3874386455739012, 3.332800042333147, 0.9849146146415283, 0.45621622755193725, -0.02734227561279081, 1.11528173019817, 3.4888000152107215]}}
+		]}
+	]
+}

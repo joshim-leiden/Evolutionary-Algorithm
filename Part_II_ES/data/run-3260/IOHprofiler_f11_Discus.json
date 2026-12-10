@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 11, 
+	"function_name": "Discus", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f11_Discus/IOHprofiler_f11_DIM20.dat",
+		"runs": [
+			{"instance": 8, "evals": 200000, "best": {"evals": 153462, "y": 99.81871639357533, "x": [-5, 3.258143887185793, -3.2031349911766025, -5, 1.392872624269382, -1.9466579897063088, -2.4756252027426884, 2.950978650988088, -2.385358100631596, -2.6375482826437726, -1.0195851344286126, 2.4786915364821507, -1.0149723228948868, -0.2813373043991828, -2.2231188633975862, -0.5010198910081742, 0.4726750933238968, 2.031962957953402, 4.3189370477478715, 3.289584887379278]}}
+		]}
+	]
+}
