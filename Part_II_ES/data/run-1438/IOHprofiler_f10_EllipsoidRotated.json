@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 10, 
+	"function_name": "EllipsoidRotated", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f10_EllipsoidRotated/IOHprofiler_f10_DIM20.dat",
+		"runs": [
+			{"instance": 11, "evals": 200000, "best": {"evals": 199998, "y": 609.2807522438197, "x": [-5, 1.2645331973865581, -1.4254004504985198, -0.8572910206034164, -4.559240011879782, 2.7633213765127893, -5, 2.388257199020705, 1.2535013528922982, -0.40777280173061486, -0.6681039621816985, -0.9954915695061657, -3.8101461906741605, -1.407058730397603, -2.916683889179391, 2.007262848889511, -4.153179506983433, -0.921372662330181, 0.4199800719370347, 0.907302034285201]}}
+		]}
+	]
+}

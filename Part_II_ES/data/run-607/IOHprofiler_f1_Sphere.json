@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 1, 
+	"function_name": "Sphere", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 5,
+		"path": "data_f1_Sphere/IOHprofiler_f1_DIM5.dat",
+		"runs": [
+			{"instance": 5, "evals": 50000, "best": {"evals": 1562, "y": 3.2501955563373448e-12, "x": [3.614400512405901, 0.6352001144973323, -1.4216004497319679, -2.152800292678044, 3.296801639087194]}}
+		]}
+	]
+}

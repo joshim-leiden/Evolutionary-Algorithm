@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 23, 
+	"function_name": "NQueens", 
+	"maximization": true, 
+	"algorithm": {"name": "GA", "info": "Genetic Algorithm"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 49,
+		"path": "data_f23_NQueens/IOHprofiler_f23_DIM49.dat",
+		"runs": [
+			{"instance": 1, "evals": 5000, "best": {"evals": 1204, "y": 6, "x": [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]}}
+		]}
+	]
+}

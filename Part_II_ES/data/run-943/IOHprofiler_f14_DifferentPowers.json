@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 14, 
+	"function_name": "DifferentPowers", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 5,
+		"path": "data_f14_DifferentPowers/IOHprofiler_f14_DIM5.dat",
+		"runs": [
+			{"instance": 16, "evals": 50000, "best": {"evals": 49998, "y": 0.00015629843390431152, "x": [-3.3351996973952445, -1.8351290063609025, -1.1493795565659037, 1.7527415932642751, -1.6282713204168806]}}
+		]}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 12, 
+	"function_name": "BentCigar", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 5,
+		"path": "data_f12_BentCigar/IOHprofiler_f12_DIM5.dat",
+		"runs": [
+			{"instance": 18, "evals": 50000, "best": {"evals": 49982, "y": 16.414770328283353, "x": [-0.5064859667887651, 2.706815517521611, -1.5435431313980212, -0.6505206925422865, -0.4713443654462799]}}
+		]}
+	]
+}

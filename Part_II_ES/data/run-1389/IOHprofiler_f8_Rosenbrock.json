@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 8, 
+	"function_name": "Rosenbrock", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f8_Rosenbrock/IOHprofiler_f8_DIM20.dat",
+		"runs": [
+			{"instance": 12, "evals": 200000, "best": {"evals": 199996, "y": 4.543402753271333, "x": [-1.6832370443664615, -0.24783282309913995, 1.0121516676162137, 2.6714346904551376, 0.7470913102782875, 0.612740682006211, 0.9290913089812172, 1.3485826309743407, -1.250773304663095, 1.6547399443445068, 1.8688129796439634, 2.4370670341203917, -1.3593144160469492, -0.5575468268330447, 1.095917602499123, -0.8566313872231375, 0.957756421999646, -0.18782583854564175, 1.3333316979503262, -3.2801420154214007]}}
+		]}
+	]
+}

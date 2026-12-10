@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 22, 
+	"function_name": "Gallagher21", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 5,
+		"path": "data_f22_Gallagher21/IOHprofiler_f22_DIM5.dat",
+		"runs": [
+			{"instance": 22, "evals": 50000, "best": {"evals": 2585, "y": 5.062737456443113, "x": [-1.1257462030887566, 4.046095400317179, 1.297305080561568, -1.2755013839486165, 0.81028262247413]}}
+		]}
+	]
+}

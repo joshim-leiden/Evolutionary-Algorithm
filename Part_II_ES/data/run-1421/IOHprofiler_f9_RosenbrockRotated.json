@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 9, 
+	"function_name": "RosenbrockRotated", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f9_RosenbrockRotated/IOHprofiler_f9_DIM20.dat",
+		"runs": [
+			{"instance": 19, "evals": 200000, "best": {"evals": 199993, "y": 11.254918243891145, "x": [-0.71372138563771, 0.4253376231536207, 0.6500588500897736, -0.008666818721131854, 0.5009034762422765, -0.20322436523066287, -0.1617996976274085, 0.03621098506200224, 0.2412257242883198, -0.429086137697918, -0.737071122267915, 0.8054654737348375, -0.31313612412738245, -0.001277384107017181, 0.36404106894332083, 0.22939759181756866, -0.014704004273058742, -0.1674260394827976, -0.6651371640269914, -0.5707680891074851]}}
+		]}
+	]
+}

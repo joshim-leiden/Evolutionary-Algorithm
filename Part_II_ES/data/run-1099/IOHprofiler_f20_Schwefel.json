@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 20, 
+	"function_name": "Schwefel", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 5,
+		"path": "data_f20_Schwefel/IOHprofiler_f20_DIM5.dat",
+		"runs": [
+			{"instance": 22, "evals": 50000, "best": {"evals": 2026, "y": 1.9345254436226713, "x": [-1.5126241571366623, 0.962756197312843, 1.7797914394901788, 1.7282414624288636, -1.0550504003269345]}}
+		]}
+	]
+}

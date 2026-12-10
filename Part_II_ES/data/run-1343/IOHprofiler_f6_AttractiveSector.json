@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 6, 
+	"function_name": "AttractiveSector", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f6_AttractiveSector/IOHprofiler_f6_DIM20.dat",
+		"runs": [
+			{"instance": 16, "evals": 200000, "best": {"evals": 199999, "y": 0.03356161375022792, "x": [3.6396316012487806, -0.16818705427271957, 2.226436653950257, -2.3286793601349465, 0.8348881931101457, -1.8814581854146994, -1.9393251473580653, -1.2035694916749147, -0.8402953923097146, 1.6465089145078786, 2.004285698312742, -0.3867846413848447, 2.132274171124849, 3.5622640286283187, 3.5090967593554283, 0.41176013331644656, 2.3580432005740892, -2.513791343983543, 0.12485615236140117, -0.6239019518867861]}}
+		]}
+	]
+}

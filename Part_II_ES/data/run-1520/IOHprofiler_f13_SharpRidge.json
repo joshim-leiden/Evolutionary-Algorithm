@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 13, 
+	"function_name": "SharpRidge", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f13_SharpRidge/IOHprofiler_f13_DIM20.dat",
+		"runs": [
+			{"instance": 18, "evals": 200000, "best": {"evals": 198035, "y": 1.007254462328999, "x": [2.1432734592929026, 3.4939135946356417, -1.1675953519504965, -1.618217178229254, 0.6714435725375434, -3.920535606213472, 1.448922876535166, -2.2343223246817363, -2.1382117961588, 3.542483853830646, 3.107859160043501, 0.832655068837356, -0.6718838113495194, 3.1694862562964223, -1.8811450156887652, 0.19163505078798962, -0.3840904884680308, -3.768349730367169, -0.22734766295337697, 2.2651296777273635]}}
+		]}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"version": "0.4.2", 
+	"suite": "unknown_suite", 
+	"function_id": 4, 
+	"function_name": "BuecheRastrigin", 
+	"maximization": false, 
+	"algorithm": {"name": "evolution strategy", "info": "Practical assignment part2 of the EA course"},
+	"attributes": ["evaluations", "raw_y"],
+	"scenarios": [
+		{"dimension": 20,
+		"path": "data_f4_BuecheRastrigin/IOHprofiler_f4_DIM20.dat",
+		"runs": [
+			{"instance": 9, "evals": 200000, "best": {"evals": 20732, "y": 92.53066595456701, "x": [-1.1206422880796443, 2.129296496129499, 0.8009198307827209, 2.0038957887781534, 0.1730708557879896, -1.6767964605019665, 1.514223397482091, -3.3943201935215392, -1.9095298133839747, -2.0735999508846485, -0.1178934250605067, 1.317600037942852, -0.010176889996443906, -0.42190644864923466, -1.302871183307046, -0.6006853204784033, 0.10341623787020636, 0.9437505426812013, 2.3074428399240268, 1.7207999263202538]}}
+		]}
+	]
+}
